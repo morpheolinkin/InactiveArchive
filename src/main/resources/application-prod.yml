@@ -1,15 +1,12 @@
 # Configurações do Perfil de Produção (PROD)
 spring:
-  # Configuração da Fonte de Dados (Datasource) - PostgreSQL
   datasource:
-    url: jdbc:postgresql://localhost:5432/db_gestao_alunos
-    username: postgres
-    password: "admin"
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/db_gestao_alunos}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
     driverClassName: org.postgresql.Driver
-  # Configuração do JPA (Java Persistence API)
   jpa:
-    #database-platform: org.hibernate.dialect.PostgreSQLDialect
-    show-sql: false # Não mostrar o SQL em produção (para não poluir os logs)
+    show-sql: false
     hibernate:
-      ddl-auto: update # BOA PRÁTICA!
+      ddl-auto: update
     open-in-view: false

@@ -25,7 +25,7 @@ A aplicação conta com uma identidade visual personalizada, respeitando as core
 * **📂 CRUD Completo:** Cadastro, Listagem, Edição e Exclusão de alunos.
 * **🔍 Busca Inteligente:** Pesquisa unificada por **Nome**, **CPF** ou **Data de Nascimento**.
 * **📄 Relatórios em PDF:** Geração automática de relatórios listando todos os alunos arquivados.
-* **⚡ Importação de Dados Legados:** Rotina automática que lê arquivos CSV antigos e popula o banco de dados, mantendo a numeração das pastas físicas.
+* **⚡ Importação de Dados Legados:** Rotina opcional que lê um CSV externo (configurado em `CARGA_INICIAL_ARQUIVO`, fora do repositório) e popula o banco de dados, mantendo a numeração das pastas físicas. Dados pessoais reais de alunos nunca devem ser versionados; `dados-iniciais.exemplo.csv` contém apenas registros fictícios.
 * **🚀 Paginação:** Navegação otimizada para milhares de registros.
 * **✅ Validações:** Verificação de CPF válido e campos obrigatórios.
 * **🎨 Identidade Visual:** Interface moderna, responsiva e customizada com tema Quilombola.
@@ -66,26 +66,39 @@ A aplicação conta com uma identidade visual personalizada, respeitando as core
     cd InactiveArchive
     ```
 
-2.  **Suba o Banco de Dados (via Docker):**
+2.  **Configure as variáveis de ambiente:**
     ```bash
-    docker-compose up -d
+    cp .env.example .env
+    # edite o .env e defina senhas reais (ele não é versionado)
     ```
 
-3.  **Execute a Aplicação:**
+3.  **Suba o Banco de Dados (via Docker):**
     ```bash
+    docker compose --env-file .env up -d
+    ```
+
+4.  **Execute a Aplicação:**
+    ```bash
+    export APP_ADMIN_PASSWORD='<defina-uma-senha-forte>'
     mvn spring-boot:run
     ```
     *A aplicação iniciará na porta `8080`.*
 
-4.  **Acesse no Navegador:**
+5.  **Acesse no Navegador:**
     * URL: `http://localhost:8080/alunos`
 
-### 🔑 Credenciais de Acesso
+### 🔑 Acesso
 
-Para acessar o sistema, utilize o usuário administrativo padrão:
+Não há usuário ou senha padrão no código. Defina as credenciais do administrador
+por variáveis de ambiente antes de iniciar a aplicação:
 
-* **Usuário:** `inep`
-* **Senha:** `29057140`
+```bash
+export APP_ADMIN_USERNAME=admin
+export APP_ADMIN_PASSWORD='<defina-uma-senha-forte>'
+```
+
+Veja `.env.example` para todas as variáveis. Nunca versione o arquivo `.env`
+nem senhas reais neste repositório.
 
 ---
 
@@ -99,6 +112,9 @@ Atualmente, pode ser hospedado em serviços como **Render**, **Railway** ou **AW
 * `SPRING_DATASOURCE_URL`: `jdbc:postgresql://HOST:PORT/DB_NAME`
 * `SPRING_DATASOURCE_USERNAME`: `seu_usuario`
 * `SPRING_DATASOURCE_PASSWORD`: `sua_senha`
+* `APP_ADMIN_USERNAME`: usuário administrador
+* `APP_ADMIN_PASSWORD`: senha do administrador (obrigatória; sem ela a aplicação não inicia)
+* `CARGA_INICIAL_ARQUIVO`: caminho opcional para o CSV real de importação, fora do repositório
 
 ---
 ## 📐 Arquitetura do Sistema
