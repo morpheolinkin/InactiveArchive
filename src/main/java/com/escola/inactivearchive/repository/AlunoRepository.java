@@ -21,6 +21,15 @@ public interface AlunoRepository extends JpaRepository<Aluno, Long> {
 
     List<Aluno> findByDataNascimento(LocalDate dataNascimento);
 
+    @Query("SELECT a FROM Aluno a WHERE lower(a.nome) LIKE lower(concat('%', :termo, '%')) "
+            + "OR a.cpf LIKE concat('%', :termo, '%') ORDER BY a.id ASC")
+    List<Aluno> buscarPorNomeOuCpfLista(@Param("termo") String termo);
+
+    List<Aluno> findTop5ByOrderByIdDesc();
+
+    @Query("SELECT COUNT(a) FROM Aluno a WHERE EXTRACT(MONTH FROM a.dataNascimento) = :mes")
+    long contarAniversariantesDoMes(@Param("mes") int mes);
+
     // Busca o maior ID. O COALESCE garante que, se o banco estiver vazio, ele retorne 0.
     @Query("SELECT COALESCE(MAX(a.id), 0) FROM Aluno a")
     Long obterMaiorId();

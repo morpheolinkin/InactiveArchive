@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.text.DateFormat;
@@ -63,16 +64,29 @@ public class AlunoController {
     public String listarAlunos(
             @RequestParam(value = "nome", required = false) String nome,
             @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "ordenacao", defaultValue = "id") String ordenacao,
+            @RequestParam(value = "tamanho", defaultValue = "10") int tamanho,
             Model model) {
 
-        Page<Aluno> paginaAlunos = alunoService.listarTodos(nome, page);
+        Page<Aluno> paginaAlunos = alunoService.listarTodos(nome, page, ordenacao, tamanho);
         model.addAttribute("alunos", paginaAlunos.getContent());
-        model.addAttribute("paginaAtual", page);
+        model.addAttribute("paginaAtual", paginaAlunos.getNumber());
         model.addAttribute("totalPaginas", paginaAlunos.getTotalPages());
         model.addAttribute("totalItens", paginaAlunos.getTotalElements());
         model.addAttribute("termoBusca", nome);
+        model.addAttribute("ordenacao", ordenacao);
+        model.addAttribute("tamanho", tamanho);
+        model.addAttribute("estatisticas", alunoService.obterEstatisticas());
 
         return "lista-alunos";
+    }
+
+    @GetMapping("/{id}")
+    public String detalharAluno(@PathVariable Long id, Model model) {
+        Aluno aluno = alunoService.buscarPorId(id);
+        model.addAttribute("aluno", aluno);
+        model.addAttribute("idade", alunoService.calcularIdade(aluno));
+        return "detalhe-aluno";
     }
 
     /**
@@ -114,14 +128,19 @@ public class AlunoController {
      * @return Redireciona para a lista de alunos ou retorna ao formulário em caso de erro.
      */
     @PostMapping("/salvar")
-    public String salvarAluno(@Valid @ModelAttribute("aluno") Aluno aluno, BindingResult result, Model model) {
+    public String salvarAluno(@Valid @ModelAttribute("aluno") Aluno aluno, BindingResult result, Model model,
+                              RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             model.addAttribute("mensagemErro", "Corrija os erros do formulário.");
             model.addAttribute("erros", result.getAllErrors());
             return "form-aluno";
         }
 
+        boolean novo = aluno.getId() == null;
         alunoService.salvar(aluno);
+        redirectAttributes.addFlashAttribute("mensagemSucesso",
+                novo ? "Aluno arquivado com sucesso na pasta nº " + aluno.getId() + "."
+                     : "Dados do aluno atualizados com sucesso.");
         return "redirect:/alunos";
     }
 
@@ -131,10 +150,38 @@ public class AlunoController {
      * @param id ID do aluno a ser excluído.
      * @return Redireciona para a lista de alunos.
      */
-    @GetMapping("/excluir/{id}")
-    public String excluirAluno(@PathVariable Long id) {
+    @PostMapping("/excluir/{id}")
+    public String excluirAluno(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         alunoService.excluir(id);
+        redirectAttributes.addFlashAttribute("mensagemSucesso",
+                "Registro da pasta nº " + id + " excluído.");
         return "redirect:/alunos";
+    }
+
+    @GetMapping(value = "/exportar.csv", produces = "text/csv; charset=UTF-8")
+    public void exportarCsv(@RequestParam(value = "nome", required = false) String nome,
+                            HttpServletResponse response) throws IOException {
+        response.setContentType("text/csv; charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename=alunos-inativos.csv");
+        var writer = response.getWriter();
+        writer.write("\uFEFF"); // BOM para o Excel reconhecer UTF-8
+        writer.println("Nº Pasta;Nome Completo;CPF;Data de Nascimento");
+        var formatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        for (Aluno aluno : alunoService.listarParaExportacao(nome)) {
+            writer.printf("%d;%s;%s;%s%n",
+                    aluno.getId(),
+                    escaparCsv(aluno.getNome()),
+                    escaparCsv(aluno.getCpf()),
+                    aluno.getDataNascimento() == null ? "" : aluno.getDataNascimento().format(formatter));
+        }
+    }
+
+    private String escaparCsv(String valor) {
+        if (valor == null) {
+            return "";
+        }
+        String limpo = valor.replace("\"", "\"\"");
+        return limpo.contains(";") || limpo.contains("\"") ? "\"" + limpo + "\"" : limpo;
     }
 
     /**

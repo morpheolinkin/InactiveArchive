@@ -1,149 +1,217 @@
 <!DOCTYPE html>
-<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
-    <title>Arquivo - Escola Quilombola</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arquivo de Alunos Inativos - Escola Quilombola</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
     <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script>document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('inactivearchive-theme') || 'light');</script>
 </head>
 <body>
 
 <header class="hero-header">
     <div class="container">
-        <div class="row align-items-center py-3">
-
-            <div class="col-md-10 d-flex align-items-center justify-content-center justify-content-md-start gap-4">
-                <img th:src="@{/img/escolaQuilombo.png}" alt="Logo Escola" class="logo-escola">
-                <div class="text-start">
-                    <div class="escola-nome">
-                        <i class="bi bi-bank"></i> Escola Municipal Quilombola Prof.ª Anísia Maria Rodrigues
-                    </div>
-                    <h1 class="sistema-titulo mb-0">
-                        <i class="bi bi-archive-fill"></i> Arquivo de Alunos Inativos
-                    </h1>
+        <div class="row align-items-center g-3">
+            <div class="col-lg-9 d-flex align-items-center justify-content-center justify-content-lg-start gap-4 flex-wrap">
+                <img th:src="@{/img/escolaQuilombo.png}" alt="Logo da Escola" class="logo-escola">
+                <div>
+                    <div class="escola-nome">Escola Municipal Quilombola Prof.ª Anísia Maria Rodrigues</div>
+                    <h1 class="sistema-titulo mb-1"><i class="bi bi-archive-fill"></i> Arquivo de Alunos Inativos</h1>
+                    <p class="sistema-subtitulo mb-0">Encontre a pasta física pelo número, nome, CPF ou data de nascimento.</p>
                 </div>
             </div>
-
-            <div class="col-md-2 text-center text-md-end mt-3 mt-md-0">
-                <form th:action="@{/logout}" method="post">
-                    <button type="submit" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2 ms-auto">
-                        <i class="bi bi-box-arrow-right"></i> Sair
-                    </button>
+            <div class="col-lg-3 d-flex justify-content-center justify-content-lg-end align-items-center gap-2">
+                <button type="button" class="btn btn-outline-light" data-theme-toggle aria-label="Alternar tema"></button>
+                <form th:action="@{/logout}" method="post" class="mb-0">
+                    <button type="submit" class="btn btn-outline-light"><i class="bi bi-box-arrow-right"></i> Sair</button>
                 </form>
-                <small class="text-white-50 d-block mt-1">Usuário: admin</small>
             </div>
         </div>
     </div>
 </header>
 
 <main class="container mb-5">
+    <section class="row g-3 mb-4" aria-label="Resumo do arquivo">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icone"><i class="bi bi-folder2-open"></i></div>
+                <div><div class="stat-valor" th:text="${estatisticas.totalAlunos}">0</div><div class="stat-rotulo">Pastas arquivadas</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icone terra"><i class="bi bi-cake2"></i></div>
+                <div><div class="stat-valor" th:text="${estatisticas.aniversariantesDoMes}">0</div><div class="stat-rotulo">Aniversariantes do mês</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icone"><i class="bi bi-hash"></i></div>
+                <div><div class="stat-valor" th:text="${estatisticas.proximoId}">1</div><div class="stat-rotulo">Próximo nº de pasta</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icone terra"><i class="bi bi-search"></i></div>
+                <div><div class="stat-valor" th:text="${totalItens}">0</div><div class="stat-rotulo">Resultados da busca</div></div>
+            </div>
+        </div>
+    </section>
 
     <div class="card-custom">
-        <div class="row mb-4">
-            <div class="col-md-5 d-flex gap-2">
-                <a th:href="@{/alunos/novo}" class="btn btn-terra flex-fill shadow-sm">
-                    <i class="bi bi-person-plus-fill"></i> Novo Aluno
-                </a>
-                <a th:href="@{/alunos/relatorio}" class="btn btn-outline-danger flex-fill shadow-sm" target="_blank">
-                    <i class="bi bi-file-earmark-pdf-fill"></i> Relatório PDF
-                </a>
-            </div>
-            <div class="col-md-7">
-                <form th:action="@{/alunos}" method="GET" class="d-flex shadow-sm">
-                    <input type="text" name="nome" class="form-control border-0"
-                           placeholder="Pesquisar por Nome, CPF ou Data..." th:value="${termoBusca}">
-                    <button type="submit" class="btn btn-dark rounded-0 rounded-end">
-                        <i class="bi bi-search"></i>
-                    </button>
-                    <a th:if="${termoBusca != null}" th:href="@{/alunos}" class="btn btn-light border ms-1" title="Limpar Busca">
-                        <i class="bi bi-x-lg"></i>
-                    </a>
-                </form>
+        <div class="toolbar mb-4">
+            <form th:action="@{/alunos}" method="GET" class="row g-2 align-items-center">
+                <div class="col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" name="nome" class="form-control" data-search-input
+                               placeholder="Pesquisar por nome, CPF ou data...  ( / )" th:value="${termoBusca}">
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <select name="ordenacao" class="form-select" aria-label="Ordenar por">
+                        <option value="id" th:selected="${ordenacao == 'id'}">Nº da pasta</option>
+                        <option value="nome" th:selected="${ordenacao == 'nome'}">Nome A–Z</option>
+                        <option value="nascimento" th:selected="${ordenacao == 'nascimento'}">Nascimento</option>
+                        <option value="recentes" th:selected="${ordenacao == 'recentes'}">Mais recentes</option>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <select name="tamanho" class="form-select" aria-label="Itens por página">
+                        <option value="10" th:selected="${tamanho == 10}">10 por página</option>
+                        <option value="20" th:selected="${tamanho == 20}">20 por página</option>
+                        <option value="50" th:selected="${tamanho == 50}">50 por página</option>
+                    </select>
+                </div>
+                <div class="col-lg-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-natureza flex-fill"><i class="bi bi-funnel"></i> Aplicar</button>
+                    <a th:if="${termoBusca != null && !termoBusca.isEmpty()}" th:href="@{/alunos}" class="btn btn-outline-secondary" title="Limpar busca"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </form>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a th:href="@{/alunos/novo}" class="btn btn-terra"><i class="bi bi-person-plus-fill"></i> Novo aluno</a>
+                <a th:href="@{/alunos/relatorio}" class="btn btn-outline-danger" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf-fill"></i> Relatório PDF</a>
+                <a th:href="@{/alunos/exportar.csv(nome=${termoBusca})}" class="btn btn-outline-success"><i class="bi bi-filetype-csv"></i> Exportar CSV da busca</a>
             </div>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle" th:if="${alunos != null && !#lists.isEmpty(alunos)}">
-                <thead class="table-header-custom">
-                <tr>
-                    <th>Nº Pasta (ID)</th>
-                    <th>Nome Completo</th>
-                    <th>CPF</th>
-                    <th>Data Nascimento</th>
-                    <th class="text-center">Ações</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="aluno : ${alunos}">
-                    <td class="fw-bold text-secondary" th:text="${aluno.id}">1</td>
-                    <td th:text="${aluno.nome}" class="text-uppercase">NOME</td>
-                    <td th:text="${aluno.cpf}">000.000.000-00</td>
-                    <td th:text="${#temporals.format(aluno.dataNascimento, 'dd/MM/yyyy')}">01/01/2000</td>
-                    <td class="text-center">
-                        <a th:href="@{/alunos/editar/{id}(id=${aluno.id})}" class="btn btn-sm btn-outline-primary border-0" title="Editar">
-                            <i class="bi bi-pencil-square fs-5"></i>
-                        </a>
-                        <a th:href="@{/alunos/excluir/{id}(id=${aluno.id})}"
-                           class="btn btn-sm btn-outline-danger border-0"
-                           title="Excluir"
-                           onclick="return confirm('Atenção! Tem certeza que deseja excluir este registro permanentemente?');">
-                            <i class="bi bi-trash3-fill fs-5"></i>
-                        </a>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+        <div class="row g-4">
+            <div class="col-xl-9">
+                <div class="table-responsive" th:if="${alunos != null && !#lists.isEmpty(alunos)}">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-header-custom">
+                        <tr><th>Pasta</th><th>Aluno</th><th>CPF</th><th>Nascimento</th><th class="text-center">Ações</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="aluno : ${alunos}">
+                            <td><span class="pasta-badge"><i class="bi bi-folder-fill"></i><span th:text="${aluno.id}">1</span></span></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="avatar-inicial" th:text="${#strings.substring(aluno.nome, 0, 1)}">A</span>
+                                    <a class="fw-bold text-decoration-none text-uppercase" th:href="@{/alunos/{id}(id=${aluno.id})}" th:text="${aluno.nome}">NOME</a>
+                                </div>
+                            </td>
+                            <td class="text-nowrap" th:text="${aluno.cpf != null && aluno.cpf.length() >= 14 ? '***.***.' + #strings.substring(aluno.cpf, 8) : aluno.cpf}">***.***.000-00</td>
+                            <td class="text-nowrap" th:text="${#temporals.format(aluno.dataNascimento, 'dd/MM/yyyy')}">01/01/2000</td>
+                            <td class="text-center text-nowrap">
+                                <a th:href="@{/alunos/{id}(id=${aluno.id})}" class="btn btn-sm btn-outline-secondary acao-btn" title="Ver detalhes"><i class="bi bi-eye"></i></a>
+                                <a th:href="@{/alunos/editar/{id}(id=${aluno.id})}" class="btn btn-sm btn-outline-primary acao-btn" title="Editar"><i class="bi bi-pencil-square"></i></a>
+                                <button type="button" class="btn btn-sm btn-outline-danger acao-btn" title="Excluir"
+                                        data-bs-toggle="modal" data-bs-target="#modalExcluir"
+                                        th:attr="data-id=${aluno.id},data-nome=${aluno.nome}">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
 
-        <div class="alert alert-warning text-center mt-3" th:if="${alunos == null || #lists.isEmpty(alunos)}">
-            <i class="bi bi-inbox-fill fs-1 d-block mb-2"></i>
-            Nenhum registro encontrado para sua busca.
-        </div>
+                <div class="empty-state" th:if="${alunos == null || #lists.isEmpty(alunos)}">
+                    <i class="bi bi-inbox"></i>
+                    <h2 class="h5 fw-bold mt-3">Nenhum registro encontrado</h2>
+                    <p class="mb-3">Confira a grafia ou limpe a busca para ver todo o arquivo.</p>
+                    <a th:href="@{/alunos}" class="btn btn-natureza">Ver todos os alunos</a>
+                </div>
 
-        <nav th:if="${totalPaginas > 1}" class="mt-4">
-            <ul class="pagination justify-content-center pagination-sm">
-                <li class="page-item" th:classappend="${paginaAtual == 0} ? 'disabled'">
-                    <a class="page-link text-dark" th:href="@{/alunos(page=0, nome=${termoBusca})}">&laquo; Início</a>
-                </li>
-                <li class="page-item" th:classappend="${paginaAtual == 0} ? 'disabled'">
-                    <a class="page-link text-dark" th:href="@{/alunos(page=${paginaAtual - 1}, nome=${termoBusca})}">&lsaquo;</a>
-                </li>
-                <li class="page-item disabled">
-                        <span class="page-link bg-secondary text-white border-secondary"
-                              th:text="'Pág ' + (${paginaAtual + 1}) + ' de ' + ${totalPaginas}"></span>
-                </li>
-                <li class="page-item" th:classappend="${paginaAtual + 1 >= totalPaginas} ? 'disabled'">
-                    <a class="page-link text-dark" th:href="@{/alunos(page=${paginaAtual + 1}, nome=${termoBusca})}">&rsaquo;</a>
-                </li>
-                <li class="page-item" th:classappend="${paginaAtual + 1 >= totalPaginas} ? 'disabled'">
-                    <a class="page-link text-dark" th:href="@{/alunos(page=${totalPaginas - 1}, nome=${termoBusca})}">Fim &raquo;</a>
-                </li>
-            </ul>
-            <div class="text-center text-muted small mt-1">
-                Total de alunos arquivados: <strong th:text="${totalItens}"></strong>
+                <nav th:if="${totalPaginas > 1}" class="mt-4" aria-label="Paginação">
+                    <ul class="pagination justify-content-center mb-1">
+                        <li class="page-item" th:classappend="${paginaAtual == 0} ? 'disabled'">
+                            <a class="page-link" th:href="@{/alunos(page=0, nome=${termoBusca}, ordenacao=${ordenacao}, tamanho=${tamanho})}">&laquo; Início</a>
+                        </li>
+                        <li class="page-item" th:classappend="${paginaAtual == 0} ? 'disabled'">
+                            <a class="page-link" th:href="@{/alunos(page=${paginaAtual - 1}, nome=${termoBusca}, ordenacao=${ordenacao}, tamanho=${tamanho})}">&lsaquo; Anterior</a>
+                        </li>
+                        <li class="page-item disabled"><span class="page-link" th:text="'Página ' + (${paginaAtual + 1}) + ' de ' + ${totalPaginas}"></span></li>
+                        <li class="page-item" th:classappend="${paginaAtual + 1 >= totalPaginas} ? 'disabled'">
+                            <a class="page-link" th:href="@{/alunos(page=${paginaAtual + 1}, nome=${termoBusca}, ordenacao=${ordenacao}, tamanho=${tamanho})}">Próxima &rsaquo;</a>
+                        </li>
+                        <li class="page-item" th:classappend="${paginaAtual + 1 >= totalPaginas} ? 'disabled'">
+                            <a class="page-link" th:href="@{/alunos(page=${totalPaginas - 1}, nome=${termoBusca}, ordenacao=${ordenacao}, tamanho=${tamanho})}">Fim &raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
             </div>
-        </nav>
+
+            <aside class="col-xl-3">
+                <div class="stat-card">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-clock-history text-success"></i> Arquivamentos recentes</h2>
+                    <div th:if="${#lists.isEmpty(estatisticas.cadastrosRecentes)}" class="text-muted small">Nenhum cadastro ainda.</div>
+                    <div class="recente-item" th:each="recente : ${estatisticas.cadastrosRecentes}">
+                        <a class="text-decoration-none fw-semibold text-uppercase small" th:href="@{/alunos/{id}(id=${recente.id})}" th:text="${recente.nome}">NOME</a>
+                        <span class="pasta-badge" th:text="'#' + ${recente.id}">#1</span>
+                    </div>
+                    <hr>
+                    <p class="small text-muted mb-0"><i class="bi bi-lightbulb"></i> Dica: pressione <kbd>/</kbd> para buscar. O CPF aparece mascarado na lista e completo apenas nos detalhes.</p>
+                </div>
+            </aside>
+        </div>
     </div>
 </main>
 
 <footer class="footer">
     <div class="container text-center">
-        <p class="mb-1">Sistema de Gestão Arquivística &copy; 2025</p>
-        <p class="small mb-3 text-secondary">Escola Municipal Quilombola Prof.ª Anísia Maria Rodrigues</p>
-
-        <div class="d-inline-block p-2 border rounded border-secondary">
-            <small>Desenvolvido por</small><br>
-            <strong>Jefferson Medeiros da Silva</strong>
-            <div class="mt-1">
-                <a href="https://linkedin.com/in/jefferson-morpheus" target="_blank" class="dev-link">
-                    <i class="bi bi-linkedin"></i> LinkedIn Profile
-                </a>
-            </div>
-        </div>
+        <p class="mb-1">Sistema de Gestão Arquivística</p>
+        <p class="small mb-2">Escola Municipal Quilombola Prof.ª Anísia Maria Rodrigues</p>
+        <small>Desenvolvido por <strong>Jefferson Medeiros da Silva</strong> ·
+            <a href="https://linkedin.com/in/jefferson-morpheus" target="_blank" rel="noopener" class="dev-link"><i class="bi bi-linkedin"></i> LinkedIn</a>
+        </small>
     </div>
 </footer>
 
+<div class="modal fade" id="modalExcluir" tabindex="-1" aria-labelledby="modalExcluirTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 18px;">
+            <div class="modal-header border-0">
+                <h2 class="modal-title h5 fw-bold" id="modalExcluirTitulo"><i class="bi bi-exclamation-triangle-fill text-danger"></i> Excluir registro?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                Você está prestes a excluir permanentemente <strong id="excluirNome" class="text-uppercase"></strong>,
+                da pasta nº <strong id="excluirPasta"></strong>. Essa ação não pode ser desfeita.
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="formExcluir" method="post" class="mb-0">
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> Excluir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" th:if="${mensagemSucesso}">
+    <div class="toast show align-items-center text-bg-success border-0" role="status">
+        <div class="d-flex">
+            <div class="toast-body"><i class="bi bi-check-circle-fill"></i> <span th:text="${mensagemSucesso}"></span></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>
