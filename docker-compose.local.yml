@@ -1,0 +1,25 @@
+# Execução local (PC da escola) com banco no Neon.
+# Uso: copie .env.local.example para .env, preencha e rode:
+#   docker compose -f docker-compose.local.yml up -d --build
+services:
+  app:
+    build: .
+    container_name: inactivearchive
+    restart: unless-stopped
+    ports:
+      # Acessível na rede local da escola: http://IP-DO-PC:8080
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # Evita que o pool segure conexões ociosas no Neon (free tier)
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "1"
+      SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT: "60000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/login || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
