@@ -8,6 +8,7 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -42,11 +43,26 @@ public class AlunoService {
      * @param pagina     O índice da página atual (inicia em 0).
      * @return Uma página (Page) contendo os alunos encontrados, ordenada por ‘ID’.
      */
-    public Page<Aluno> listarTodos(String termoBusca, int pagina) {
-        int itensPorPagina = 10; // Define quantos alunos aparecem por página
+    public record Estatisticas(long totalAlunos, long aniversariantesDoMes,
+                               Long proximoId, List<Aluno> cadastrosRecentes) {
+    }
 
-        // IMPORTANTE: Sort.by("id").ascending() garante que o 177 apareça antes do 2288
-        Pageable pageable = PageRequest.of(pagina, itensPorPagina, Sort.by("id").ascending());
+    public Page<Aluno> listarTodos(String termoBusca, int pagina) {
+        return listarTodos(termoBusca, pagina, "id", 10);
+    }
+
+    public Page<Aluno> listarTodos(String termoBusca, int pagina, String ordenacao, int itensPorPagina) {
+        int tamanho = switch (itensPorPagina) {
+            case 20, 50 -> itensPorPagina;
+            default -> 10;
+        };
+        Sort sort = switch (ordenacao == null ? "id" : ordenacao) {
+            case "nome" -> Sort.by("nome").ascending().and(Sort.by("id").ascending());
+            case "nascimento" -> Sort.by("dataNascimento").ascending().and(Sort.by("id").ascending());
+            case "recentes" -> Sort.by("id").descending();
+            default -> Sort.by("id").ascending();
+        };
+        Pageable pageable = PageRequest.of(Math.max(pagina, 0), tamanho, sort);
 
         if (termoBusca != null && !termoBusca.isBlank()) {
 
@@ -74,6 +90,33 @@ public class AlunoService {
      * return alunoRepository.findAll(Sort.by("id").ascending());
      * }
      */
+
+    public Estatisticas obterEstatisticas() {
+        return new Estatisticas(
+                alunoRepository.count(),
+                alunoRepository.contarAniversariantesDoMes(LocalDate.now().getMonthValue()),
+                obterProximoId(),
+                alunoRepository.findTop5ByOrderByIdDesc());
+    }
+
+    /** Lista completa (sem paginação) respeitando o mesmo termo de busca da tela. */
+    public List<Aluno> listarParaExportacao(String termoBusca) {
+        if (termoBusca == null || termoBusca.isBlank()) {
+            return alunoRepository.findAll(Sort.by("id").ascending());
+        }
+        LocalDate dataBusca = tentarConverterParaData(termoBusca);
+        if (dataBusca != null) {
+            return alunoRepository.findByDataNascimento(dataBusca);
+        }
+        return alunoRepository.buscarPorNomeOuCpfLista(termoBusca);
+    }
+
+    public int calcularIdade(Aluno aluno) {
+        if (aluno.getDataNascimento() == null) {
+            return 0;
+        }
+        return Period.between(aluno.getDataNascimento(), LocalDate.now()).getYears();
+    }
 
     public Aluno buscarPorId(Long id) {
         return alunoRepository.findById(id)

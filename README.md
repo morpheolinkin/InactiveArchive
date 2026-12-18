@@ -28,7 +28,11 @@ A aplicação conta com uma identidade visual personalizada, respeitando as core
 * **⚡ Importação de Dados Legados:** Rotina opcional que lê um CSV externo (configurado em `CARGA_INICIAL_ARQUIVO`, fora do repositório) e popula o banco de dados, mantendo a numeração das pastas físicas. Dados pessoais reais de alunos nunca devem ser versionados; `dados-iniciais.exemplo.csv` contém apenas registros fictícios.
 * **🚀 Paginação:** Navegação otimizada para milhares de registros.
 * **✅ Validações:** Verificação de CPF válido e campos obrigatórios.
-* **🎨 Identidade Visual:** Interface moderna, responsiva e customizada com tema Quilombola.
+* **🎨 Identidade Visual:** Interface moderna e responsiva com tema Quilombola, modo escuro e atalho de busca (`/`).
+* **📊 Painel do Arquivo:** Total de pastas, aniversariantes do mês, próximo número de pasta e arquivamentos recentes.
+* **🧾 Ficha do Aluno:** Página de detalhes com idade, copiar CPF e impressão da ficha.
+* **⬇️ Exportação CSV:** Exporta o resultado da busca atual para planilha, além do relatório em PDF.
+* **↕️ Ordenação e Paginação:** Ordena por pasta, nome, nascimento ou mais recentes, com 10, 20 ou 50 itens por página.
 * **🐳 Containerização:** Pronto para rodar em qualquer lugar com Docker e Docker Compose.
 
 ---

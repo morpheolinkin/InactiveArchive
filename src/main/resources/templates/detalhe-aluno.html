@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalhes do Aluno - Escola Quilombola</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script>document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('inactivearchive-theme') || 'light');</script>
+</head>
+<body>
+<header class="hero-header">
+    <div class="container d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <div class="d-flex align-items-center gap-4">
+            <img th:src="@{/img/escolaQuilombo.png}" alt="Logo da Escola" class="logo-escola">
+            <div>
+                <div class="escola-nome">Ficha do arquivo inativo</div>
+                <h1 class="sistema-titulo mb-0 text-uppercase" th:text="${aluno.nome}">NOME DO ALUNO</h1>
+            </div>
+        </div>
+        <button type="button" class="btn btn-outline-light no-print" data-theme-toggle aria-label="Alternar tema"></button>
+    </div>
+</header>
+
+<main class="container mb-5">
+    <div class="card-custom">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <span class="avatar-inicial" style="width:64px;height:64px;font-size:1.6rem;" th:text="${#strings.substring(aluno.nome, 0, 1)}">A</span>
+            <div>
+                <span class="pasta-badge fs-6"><i class="bi bi-folder-fill"></i> Pasta nº <span th:text="${aluno.id}">1</span></span>
+                <p class="text-muted mb-0 mt-2">Use este número para localizar a pasta física no arquivo.</p>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="detalhe-campo">
+                    <div class="detalhe-rotulo"><i class="bi bi-person-fill"></i> Nome completo</div>
+                    <div class="detalhe-valor text-uppercase" th:text="${aluno.nome}">NOME</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="detalhe-campo">
+                    <div class="detalhe-rotulo"><i class="bi bi-card-heading"></i> CPF</div>
+                    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                        <span class="detalhe-valor" th:text="${aluno.cpf}">000.000.000-00</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary no-print" th:attr="data-copy=${aluno.cpf}">
+                            <i class="bi bi-clipboard"></i> Copiar CPF
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="detalhe-campo">
+                    <div class="detalhe-rotulo"><i class="bi bi-calendar-event"></i> Data de nascimento</div>
+                    <div class="detalhe-valor" th:text="${#temporals.format(aluno.dataNascimento, 'dd/MM/yyyy')}">01/01/2000</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="detalhe-campo">
+                    <div class="detalhe-rotulo"><i class="bi bi-cake2"></i> Idade atual</div>
+                    <div class="detalhe-valor"><span th:text="${idade}">0</span> anos</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4 no-print">
+            <a th:href="@{/alunos}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar à lista</a>
+            <a th:href="@{/alunos/editar/{id}(id=${aluno.id})}" class="btn btn-natureza"><i class="bi bi-pencil-square"></i> Editar dados</a>
+            <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir ficha</button>
+        </div>
+    </div>
+</main>
+
+<footer class="footer no-print">
+    <div class="container text-center">
+        <small>Escola Municipal Quilombola Prof.ª Anísia Maria Rodrigues · Desenvolvido por <strong>Jefferson Medeiros da Silva</strong></small>
+    </div>
+</footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
