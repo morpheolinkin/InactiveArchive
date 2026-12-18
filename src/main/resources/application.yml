@@ -1,3 +1,12 @@
 spring:
   profiles:
-    active: prod
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+app:
+  admin:
+    username: ${APP_ADMIN_USERNAME:admin}
+    password: ${APP_ADMIN_PASSWORD:}
+  carga-inicial:
+    # Caminho para o CSV real de importação, fora do repositório.
+    # Vazio = nenhuma carga automática. Aceita caminho de arquivo ou classpath:...
+    arquivo: ${CARGA_INICIAL_ARQUIVO:}

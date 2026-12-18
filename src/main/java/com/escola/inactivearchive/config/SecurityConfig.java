@@ -1,5 +1,6 @@
 package com.escola.inactivearchive.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -7,6 +8,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -14,19 +17,25 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    private final String adminUsername;
+    private final String adminPassword;
+
+    public SecurityConfig(
+            @Value("${app.admin.username:admin}") String adminUsername,
+            @Value("${app.admin.password:}") String adminPassword) {
+        this.adminUsername = adminUsername;
+        this.adminPassword = adminPassword;
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests((requests) -> requests
-                        // 1. Liberar arquivos estáticos (CSS, Imagens, JS) para a tela de login não ficar feia
                         .requestMatchers("/css/**", "/img/**", "/js/**").permitAll()
-                        // 2. Qualquer outra requisição precisa de autenticação
                         .anyRequest().authenticated()
                 )
                 .formLogin((form) -> form
-                        // 3. Página de login personalizada (vamos criar agora)
                         .loginPage("/login")
-                        // 4. Se o login der certo, vai para a lista
                         .defaultSuccessUrl("/alunos", true)
                         .permitAll()
                 )
@@ -39,12 +48,19 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UserDetailsService userDetailsService() {
-        // 5. Definindo o usuário ADMIN em memória
-        // AVISO: Em produção real, isso viria do Banco de Dados, mas para uso interno isso resolve.
-        UserDetails admin = User.withDefaultPasswordEncoder() // "withDefault" é apenas para testes/estudos
-                .username("inep")
-                .password("29057140") // <--- A SENHA É ESSA AQUI
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
+        if (adminPassword == null || adminPassword.isBlank()) {
+            throw new IllegalStateException(
+                    "Defina a variável de ambiente APP_ADMIN_PASSWORD antes de iniciar a aplicação.");
+        }
+
+        UserDetails admin = User.withUsername(adminUsername)
+                .password(passwordEncoder.encode(adminPassword))
                 .roles("ADMIN")
                 .build();
 
